@@ -35,7 +35,10 @@ export const uploadClippController = (req: Request, res: Response): void => {
       const clipp = await service.uploadClippFile(bookingHourId, file);
       res.status(201).json({
         message: 'Video uploaded successfully',
-        data: clipp,
+        data: {
+          ...clipp.toJSON(),
+          fileSizeMB: (clipp.fileSize / 1024 / 1024).toFixed(2),
+        },
         success: true,
       });
     } catch (error) {
@@ -59,9 +62,16 @@ export const getClippsByBookingHourController = async (
     }
 
     const clips = await service.getClippsByBookingHour(bookingHourId);
+
+    // Add file size in MB to each clip
+    const clipsWithSize = clips.map((clip) => ({
+      ...clip.toJSON(),
+      fileSizeMB: (clip.fileSize / 1024 / 1024).toFixed(2),
+    }));
+
     res.status(200).json({
       message: 'Clipps retrieved successfully',
-      data: clips,
+      data: clipsWithSize,
       success: true,
     });
   } catch (error) {
@@ -88,7 +98,10 @@ export const getClippByCourtAndIdController = async (
     const clipp = await service.getClippByCourtAndId(courtId, clippId);
     res.status(200).json({
       message: 'Clipp retrieved successfully',
-      data: clipp,
+      data: {
+        ...clipp.toJSON(),
+        fileSizeMB: (clipp.fileSize / 1024 / 1024).toFixed(2),
+      },
       success: true,
     });
   } catch (error) {
@@ -114,7 +127,55 @@ export const getClippByIdController = async (
     const clipp = await service.getClippById(clippId);
     res.status(200).json({
       message: 'Clipp retrieved successfully',
-      data: clipp,
+      data: {
+        ...clipp.toJSON(),
+        fileSizeMB: (clipp.fileSize / 1024 / 1024).toFixed(2),
+      },
+      success: true,
+    });
+  } catch (error) {
+    handleError(error, res);
+  }
+};
+
+/**
+ * Get storage statistics
+ */
+export const getStorageStatsController = async (
+  _req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const stats = await service.getStorageStats();
+    res.status(200).json({
+      message: 'Storage statistics retrieved successfully',
+      data: stats,
+      success: true,
+    });
+  } catch (error) {
+    handleError(error, res);
+  }
+};
+
+/**
+ * Manually trigger cleanup of old clips
+ */
+export const manualCleanupController = async (
+  _req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const deletedCount = await service.deleteOldClips(3);
+
+    // Get updated stats after cleanup
+    const stats = await service.getStorageStats();
+
+    res.status(200).json({
+      message: 'Manual cleanup completed successfully',
+      data: {
+        deletedCount,
+        storageStats: stats,
+      },
       success: true,
     });
   } catch (error) {

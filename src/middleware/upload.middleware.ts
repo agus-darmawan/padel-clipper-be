@@ -142,8 +142,7 @@ export const streamVideoMiddleware: Handler = (req, res, next) => {
 
     const stream = fs.createReadStream(filePath);
 
-    stream.on('error', (error) => {
-      console.error('Download stream error:', error);
+    stream.on('error', (_error) => {
       if (!res.headersSent) {
         res.status(500).send('Internal Server Error');
       }
@@ -177,8 +176,7 @@ export const streamVideoMiddleware: Handler = (req, res, next) => {
 
     const stream = fs.createReadStream(filePath);
 
-    stream.on('error', (error) => {
-      console.error('Stream error:', error);
+    stream.on('error', (_error) => {
       if (!res.headersSent) {
         res.status(500).send('Internal Server Error');
       }
@@ -215,7 +213,7 @@ export const streamVideoMiddleware: Handler = (req, res, next) => {
     partialHeaders['Cache-Control'] = 'public, max-age=3600';
     partialHeaders['X-Content-Type-Options'] = 'nosniff';
     // Safari sometimes needs these for proper video handling
-    partialHeaders['Connection'] = 'keep-alive';
+    partialHeaders.Connection = 'keep-alive';
   } else {
     partialHeaders['Cache-Control'] = 'public, max-age=31536000';
   }
@@ -225,8 +223,7 @@ export const streamVideoMiddleware: Handler = (req, res, next) => {
 
   const stream = fs.createReadStream(filePath, { start, end });
 
-  stream.on('error', (error) => {
-    console.error('Range stream error:', error);
+  stream.on('error', (_error) => {
     if (!res.headersSent) {
       res.status(500).send('Internal Server Error');
     }

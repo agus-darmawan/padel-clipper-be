@@ -16,6 +16,7 @@ interface ClippModel
   bookingHourId: number;
   name: string;
   filePath: string;
+  fileSize: number; // in bytes
   createdAt: CreationOptional<Date>;
   updatedAt: CreationOptional<Date>;
 }
@@ -31,6 +32,7 @@ class Clipp
   declare bookingHourId: number;
   declare name: string;
   declare filePath: string;
+  declare fileSize: number;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 }
@@ -57,6 +59,12 @@ Clipp.init(
     filePath: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    fileSize: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+      comment: 'File size in bytes',
     },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE,

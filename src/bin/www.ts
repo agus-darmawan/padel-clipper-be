@@ -3,6 +3,7 @@ import { env } from '@config/env.js';
 import logger from '@config/logger.js';
 import { findAvailablePort } from '@utils/port.js';
 import createApp from '@/app.js';
+import CleanupScheduler from '@/utils/cleanup.scheduler.js';
 
 const startServer = async (): Promise<void> => {
   try {
@@ -23,12 +24,27 @@ const startServer = async (): Promise<void> => {
       logger.info(`🌍 Environment: ${env.app.env}`);
     });
 
+    // Start cleanup scheduler
+    // Run every 24 hours, keep clips from last 3 days
+    const cleanupScheduler = new CleanupScheduler(24, 3);
+    cleanupScheduler.start();
+
     const gracefulShutdown = (signal: string) => {
       logger.info(`Received ${signal}, shutting down...`);
+
+      // Stop cleanup scheduler
+      cleanupScheduler.stop();
+
       server.close(() => {
         logger.info('Server closed');
         process.exit(0);
       });
+
+      // Force exit after 10 seconds
+      setTimeout(() => {
+        logger.error('Forced shutdown after timeout');
+        process.exit(1);
+      }, 10000);
     };
 
     process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
